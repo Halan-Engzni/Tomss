@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>تأكيد الطلب | Engzni Halan</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:Cairo,Inter,sans-serif;color:#1a1a1a;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.page{max-width:460px;margin:0 auto;padding:0 20px 28px}
+header{height:72px;display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #f1f3f5}
+.logo{font-family:Inter,sans-serif;font-weight:800;font-size:20px;line-height:1.05;letter-spacing:-.4px;color:#0a1f44;direction:ltr;text-align:left}
+.logo span{display:block}
+.head-icons{display:flex;align-items:center;gap:14px}
+.bag{position:relative;width:26px;height:28px}
+.bag svg{width:26px;height:28px;fill:#0a1f44}
+.bag i{position:absolute;top:-6px;right:-4px;width:19px;height:19px;border-radius:50%;background:#0a1f44;color:#fff;font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;font-family:Inter,sans-serif}
+.menu{width:22px;display:flex;flex-direction:column;gap:4.5px}
+.menu i{display:block;height:2px;background:#0a1f44;border-radius:3px}
+
+.bread{display:flex;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:#8a8a8a;margin:10px 0 16px}
+.bread b{color:#d84a2a;font-weight:700}
+
+.exp-title{text-align:center;font-size:11px;letter-spacing:1px;font-weight:700;color:#475569;margin:0 0 10px;font-family:Inter,sans-serif}
+.exp-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;direction:ltr}
+.exp-img-btn{
+  height:44px;
+  border:1px solid #e5e7eb;
+  border-radius:6px;
+  background:#fff;
+  padding:4px 8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.exp-img-btn img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  display:block;
+}
+
+.or-row{display:flex;align-items:center;gap:12px;margin:14px 0;color:#999;font-size:12px;font-weight:600}
+.or-row:before,.or-row:after{content:"";flex:1;height:1px;background:#e8e8e8}
+
+/* شريط الدفع الإلكتروني */
+.pay-strip-wrap{
+  background:#fff;
+  border:1px solid #eceff4;
+  border-radius:10px;
+  padding:10px 8px;
+  margin-bottom:20px;
+  box-shadow:0 4px 14px rgba(10,31,68,.04);
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.pay-strip-wrap::-webkit-scrollbar{display:none}
+.pay-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  min-width:max-content;
+  direction:ltr;
+}
+.pm-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:4px 8px;
+  border-right:1px solid #e5e7eb;
+  min-width:58px;
+}
+.pm-item:last-child{border-right:0}
+.pm-vf-img{
+  width:26px;
+  height:26px;
+  object-fit:contain;
+  border-radius:4px;
+  display:block;
+}
+.pm-vf-txt{font-family:Inter,sans-serif;font-size:8.5px;font-weight:800;color:#e60000;line-height:1.05;text-align:center}
+.pm-usdt-ic{width:22px;height:22px;border-radius:50%;background:#26a17b;color:#fff;font-family:Inter,sans-serif;font-weight:800;font-size:12px;display:grid;place-items:center}
+.pm-usdt-txt{font-family:Inter,sans-serif;font-size:9px;font-weight:800;color:#1f2937}
+.pm-card-top{display:flex;align-items:center;gap:4px;font-family:Inter,sans-serif;font-size:9.5px;font-weight:800;color:#1a1f71;font-style:italic}
+.pm-mc-dots{display:flex;align-items:center}
+.pm-mc-dots i{width:11px;height:11px;border-radius:50%;background:#eb001b;display:block}
+.pm-mc-dots b{width:11px;height:11px;border-radius:50%;background:#f79e1b;display:block;margin-left:-5px;opacity:.92}
+.pm-pp-p{font-family:Inter,sans-serif;font-size:18px;font-weight:900;font-style:italic;color:#0079c1;line-height:1}
+.pm-pp-txt{font-family:Inter,sans-serif;font-size:8.5px;font-weight:800;color:#003087}
+.pm-skrill{font-family:Inter,sans-serif;font-size:12px;font-weight:900;color:#862d6f;letter-spacing:-.4px}
+
+h2.sec{font-size:15px;font-weight:800;margin:20px 0 12px;color:#1a1a1a;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+.order-row{display:flex;gap:14px;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid #ececec}
+.order-img{width:76px;height:76px;border-radius:8px;object-fit:cover;background:#f5f5f5;flex-shrink:0;display:none}
+.order-fallback{width:76px;height:76px;border-radius:8px;background:#102b57;color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex-shrink:0}
+.order-info{flex:1;padding-top:2px}
+.order-info h3{font-size:16px;font-weight:700;margin:0 0 12px;color:#1a1a1a;line-height:1.4}
+.order-info .price{font-family:Inter,sans-serif;font-size:19px;font-weight:700;color:#1a1a1a}
+.qty{border:1px solid #e0e0e0;border-radius:6px;padding:6px 9px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;display:flex;gap:7px;align-items:center;background:#fff;color:#333;min-width:52px;justify-content:center}
+.qty span{font-size:9px}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #ececec}
+.total-row b{font-size:16px;font-weight:700}
+.total-row span{font-family:Inter,sans-serif;font-size:18px;font-weight:700}
+
+.steps{display:flex;gap:6px;margin:16px 0}
+.steps div{flex:1;text-align:center;font-size:11px;font-weight:700;padding:7px 2px;border-radius:999px;background:#f5f5f5;color:#8a8a8a}
+.steps div.on{background:#0a1f44;color:#fff}
+
+.field{border:1px solid #d9d9d9;border-radius:8px;padding:8px 13px;margin-bottom:11px;background:#fff;height:54px;display:flex;flex-direction:column;justify-content:center}
+.field label{display:block;font-size:11px;color:#8a8a8a;font-weight:600;margin-bottom:2px;line-height:1}
+.field input{width:100%;border:0;outline:0;font-size:15px;font-weight:600;color:#1a1a1a;background:transparent;padding:0;line-height:1.3}
+.field input::placeholder{color:#8a8a8a;font-weight:500}
+.field:focus-within{border-color:#0a1f44}
+.field.plain{height:54px;justify-content:center}
+
+.hint{font-size:12.5px;color:#6b7686;text-align:center;line-height:1.7}
+.timer{text-align:center;background:#f5f8ff;border-radius:8px;padding:9px;font-weight:700;font-size:12.5px;color:#164c9e;margin-bottom:11px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:#333;margin:12px 0}
+.check input{width:17px;height:17px;accent-color:#d84a2a;margin-top:2px;flex-shrink:0}
+.check b{font-weight:700}
+
+.pay-opt{display:flex;align-items:center;gap:9px;background:#f2f4f7;border-radius:8px;padding:0 13px;height:46px;font-size:14px;font-weight:700;color:#1a1a1a;margin-bottom:13px}
+.pay-opt .dot{width:16px;height:16px;border-radius:50%;background:#0a1f44;color:#fff;display:grid;place-items:center;font-size:7px;flex-shrink:0}
+.wallet-box{border:1px solid #d9d9d9;border-radius:8px;height:52px;padding:0 13px;display:flex;align-items:center;gap:9px;margin-bottom:11px;background:#fff;direction:ltr}
+.wallet-box span{font-weight:700;font-size:13px;font-family:Inter,sans-serif}
+.wallet-box input{border:0;outline:0;flex:1;font-size:15px;font-weight:600;font-family:Inter,sans-serif}
+.wallets{display:flex;gap:5px;flex-wrap:wrap;font-size:11px;color:#6b7686;margin-bottom:13px;align-items:center}
+.badge{padding:2px 6px;border-radius:4px;font-weight:700;font-size:9px;color:#fff;font-family:Inter,sans-serif}
+.vf{background:#e60000}.we{background:#5a2d82}.bm{background:#7a1c3b}.or{background:#ff7900}.ee{background:#1e3a8a}
+
+.primary{width:100%;border:0;border-radius:8px;background:#0a1f44;color:#fff;height:52px;font-size:15px;font-weight:700;margin-top:8px}
+.primary:disabled{opacity:.5}
+.secondary{width:100%;border:1px solid #0a1f44;background:#fff;color:#0a1f44;border-radius:8px;height:46px;font-weight:700;margin-top:9px}
+.msg{text-align:center;font-weight:700;font-size:12.5px;min-height:18px;margin-top:11px}
+.pay-note{font-size:11px;color:#7c4a03;background:#fff7e6;border:1px solid #f6d89a;padding:9px;border-radius:8px;line-height:1.6;margin-top:11px}
+
+.benefits{display:flex;justify-content:space-between;border-top:1px solid #ececec;margin-top:20px;padding-top:14px;font-size:11px;font-weight:700;color:#34425b;text-align:center}
+.back-link{display:block;text-align:center;margin-top:16px;color:#164c9e;font-weight:700;font-size:12.5px;text-decoration:none}
+.continue-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+.continue-row a{font-size:12.5px;color:#d84a2a;text-decoration:none;font-weight:700}
+.continue-row button{border:0;border-radius:8px;background:#d84a2a;color:#fff;padding:13px 18px;font-size:12.5px;font-weight:700}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{font-size:44px;display:inline-block;animation:spin 1s linear infinite}
+.pay-card{background:#f5f8ff;border-radius:10px;padding:16px;text-align:center;line-height:1.9;border:1px solid #dce6f3}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="logo"><span>ENGZNI</span><span>HALAN</span></div>
+    <div class="head-icons">
+      <div class="bag"><svg viewBox="0 0 24 24"><path d="M18 6h-2c0-2.2-1.8-4-4-4S8 3.8 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 6c0-1.1.9-2 2-2s2 .9 2 2v2h-4V6zm10 14H4V8h16v12z"/></svg><i>1</i></div>
+    </div>
+  </header>
+
+  <div class="bread"><b>السلة</b><span>›</span><span>البيانات</span><span>›</span><span>التحقق</span><span>›</span><span>الدفع</span></div>
+  <p class="exp-title">EXPRESS CHECKOUT</p>
+
+  <!-- ثلاث طرق دفع بالصور -->
+  <div class="exp-row">
+    <button class="exp-img-btn" type="button"><img src="Ple.jpg" alt="Apple Pay"></button>
+    <button class="exp-img-btn" type="button"><img src="Insta.jpg" alt="Bank Misr"></button>
+    <button class="exp-img-btn" type="button"><img src="Bann.jpg" alt="InstaPay"></button>
+  </div>
+
+  <!-- شريط الدفع الإلكتروني (الخمس وسائل فقط) -->
+  <div class="pay-strip-wrap">
+    <div class="pay-strip">
+      <div class="pm-item">
+        <img class="pm-vf-img" src="vodass.jpg" alt="Vodafone Cash">
+        <div class="pm-vf-txt">vodafone<br>cash</div>
+      </div>
+      <div class="pm-item">
+        <div class="pm-usdt-ic">₮</div>
+        <div class="pm-usdt-txt">USDT</div>
+      </div>
+      <div class="pm-item">
+        <div class="pm-card-top">VISA</div>
+        <div class="pm-mc-dots"><i></i><b></b></div>
+      </div>
+      <div class="pm-item">
+        <div class="pm-pp-p">P</div>
+        <div class="pm-pp-txt">PayPal</div>
+      </div>
+      <div class="pm-item">
+        <div class="pm-skrill">Skrill</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">ملخص الطلب</h2>
+  <div class="order-row">
+    <div class="order-fallback" id="fallback">E</div>
+    <img class="order-img" id="pImg" alt="product">
+    <div class="order-info">
+      <h3 id="title">...</h3>
+      <div class="price" id="priceUsdTop">$0.00</div>
+      <div style="font-size:12px;color:#8a8a8a;margin-top:5px" id="duration">شهري</div>
+    </div>
+    <div class="qty">1 <span>▼</span></div>
+  </div>
+  <div class="total-row"><b>الإجمالي</b><span id="priceTotal">$0.00</span></div>
+  <div class="steps"><div class="on" id="st1">1 - بياناتك</div><div id="st2">2 - الكود</div><div id="st3">3 - الدفع</div></div>
+
+  <!-- STEP 1 -->
+  <div id="step1">
+    <h2 class="sec">بيانات التواصل</h2>
+    <div class="field plain"><input id="name" placeholder="الاسم بالكامل"></div>
+    <div class="field plain"><input id="email" placeholder="البريد الإلكتروني (Email)"></div>
+    <label class="check"><input type="checkbox" checked><span><b>إرسال العروض والتحديثات عبر البريد</b></span></label>
+    <h2 class="sec">العنوان والمنطقة</h2>
+    <div class="field"><label>الدولة / المنطقة</label><input value="Egypt - مصر" readonly></div>
+    <div class="continue-row"><a href="fol2rrr.html">‹ العودة للمنتجات</a><button id="btnContinue" onclick="goToVerify()">متابعة للتحقق</button></div>
+    <p class="hint" style="margin-top:12px">بالضغط على متابعة، هنطلب منك رقمك عشان نبعتلك كود تأكيد على واتساب.</p>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="step2" class="hidden">
+    <h2 class="sec">التحقق عبر واتساب</h2>
+    <div id="enterInfo">
+      <div class="field plain"><input id="phone" placeholder="رقم الموبايل - 01xxxxxxxxx" inputmode="numeric"></div>
+      <button class="primary" id="btn1" onclick="requestCode()">ابعتلي كود التأكيد</button>
+    </div>
+    <div id="enterCode" class="hidden">
+      <p class="hint">بعتنا كود على واتساب للرقم <b id="showPhone"></b><br>اكتبه هنا عشان نأكد طلبك</p>
+      <div class="timer">الوقت المتبقي: <span id="timerText">05:00</span></div>
+      <div class="field"><label>كود التأكيد</label><input id="code" placeholder="****" maxlength="4" inputmode="numeric" style="letter-spacing:10px;text-align:center"></div>
+      <button class="primary" id="btn2" onclick="verifyCode()">تأكيد الطلب</button>
+      <button class="secondary" id="btnResend" onclick="resendCode()">لم يصلني كود</button>
+      <p class="hint" id="attemptsInfo"></p>
+      <div id="spamToast" class="hint hidden" style="color:#9a5b00">تمهل قليلا، بتبعت أوامر متكررة</div>
+    </div>
+  </div>
+
+  <!-- STEP 3 - الدفع - محفظة بس -->
+  <div id="step3" class="hidden">
+    <h2 class="sec">طريقة الدفع</h2>
+    <div class="pay-opt" id="optWallet"><span class="dot">●</span> Wallet - محفظة - فودافون كاش</div>
+    <div id="walletSection">
+      <div class="wallet-box"><span>+20</span><input id="walletPhone" placeholder="10xxxxxxxx" maxlength="10" inputmode="numeric"></div>
+      <div class="wallets"><span>المحافظ المدعومة:</span><span class="badge vf">VF</span><span class="badge we">WE</span><span class="badge bm">BM</span><span class="badge or">Orange</span><span class="badge ee">e&amp;</span></div>
+    </div>
+    <button class="primary" id="btnPay" onclick="submitPayment()">Pay Now</button>
+    <div class="pay-note">هتظهرلك تعليمات الدفع بعد كده، ادفع وبعدين اكتب رقم المحول منه.</div>
+  </div>
+
+  <!-- STEP 4 - تعليمات الدفع اليدوي -->
+  <div id="step4" class="hidden">
+    <h2 class="sec">تعليمات التحويل</h2>
+    <div class="pay-card">
+      <div style="font-size:13px;color:#666">الخدمة: <b id="payServiceName" style="color:#000"></b></div>
+      <div style="font-size:16px;font-weight:700">ادفع القيمة: <span id="payAmount" style="color:#d84a2a"></span></div>
+      <div style="font-size:13px;color:#666">على الحساب التالي:</div>
+      <div style="font-size:22px;font-weight:800;letter-spacing:1px" id="myCashNumber">01064702260</div>
+      <button class="secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('myCashNumber').textContent);alert('تم النسخ')">نسخ الرقم</button>
+      <div style="font-size:12px;color:#888;margin-top:8px">معاك 60 دقيقة لإتمام التحويل</div>
+    </div>
+    <div class="field plain" style="margin-top:14px"><input id="senderPhone" placeholder="رقم المحول منه - 01xxxxxxxxx" inputmode="numeric"></div>
+    <div class="field plain"><input id="txnId" placeholder="رقم عملية التحويل - اختياري"></div>
+    <button class="primary" onclick="confirmManualPayment()">تأكيد الدفع</button>
+  </div>
+
+  <!-- STEP 5 - انتظار -->
+  <div id="step5" class="hidden" style="text-align:center;padding:30px 0">
+    <div class="spin">🌀</div>
+    <h3>جاري تنفيذ طلبك...</h3>
+    <p class="hint">بنتأكد من التحويل، انتظر دقيقتين، متقفش الصفحة</p>
+    <div id="finalResult" style="margin-top:16px"></div>
+  </div>
+
+  <p id="msg" class="msg"></p>
+  <div class="benefits"><span>تفعيل لحظي</span><span>دعم فني سريع</span><span>تفعيل فوري</span></div>
+  <a class="back-link" href="fol2rrr.html">← ارجع للمنتجات</a>
+</div>
+
+<script>
+const SUPABASE_URL = "https://yaupfnfcbjoqnhksnwxv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yNpWtXO3MGvAcPyIDu3L9w_Y9gzBdN8";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const MAX_ATTEMPTS = 4, FIVE_MIN_MS = 5*60*1000, ONE_HOUR_MS = 60*60*1000;
+const params = new URLSearchParams(location.search);
+const productId = params.get('id');
+const urlEgp = params.get('price_egp'), urlUsd = params.get('price');
+let currentEgp = urlEgp || '', currentUsd = urlUsd || '';
+let currentTitle = params.get('plan') || params.get('name') || params.get('product') || 'اشترك';
+let currentDuration = params.get('duration') || (params.get('billing') === 'yearly' ? 'سنوي' : 'شهري');
+let currentPhone = '', currentName = '', generatedCode = '', orderId = null;
+let timerInterval = null, resendClickTimestamps = [], spamToastTimeout = null;
+const $ = id => document.getElementById(id);
+const setMsg = (text, color='red') => { $('msg').textContent=text; $('msg').style.color=color; };
+const timerStorageKey = phone => 'otp_timer_end_' + phone;
+
+function renderPrice(){
+  const usd = currentUsd ? '$' + Number(currentUsd).toFixed(2) : '';
+  const egp = currentEgp ? Number(currentEgp).toLocaleString('en-US') + ' ج' : '';
+  $('priceUsdTop').textContent = usd || egp;
+  $('priceTotal').textContent = usd || egp;
+  $('btnPay').textContent = 'Pay Now - ' + (usd || egp);
+}
+function renderImage(url){
+  if(!url) return;
+  $('pImg').src=url; $('pImg').style.display='block'; $('fallback').style.display='none';
+  $('pImg').onerror=()=>{$('pImg').style.display='none';$('fallback').style.display='grid';};
+}
+async function loadProductDetails(){
+  if(!productId){ setMsg('لم يتم تمرير رقم المنتج في الرابط.'); return; }
+  const {data,error}=await client.from('products').select('*').eq('id',productId).single();
+  if(error||!data){ setMsg('تعذر تحميل بيانات المنتج: '+(error?.message||'المنتج غير موجود')); return; }
+  if(data.name){ currentTitle=data.name; $('title').textContent=data.name; }
+  currentEgp = data.price_egp ?? urlEgp; currentUsd = data.price_usd ?? data.price ?? urlUsd;
+  if(data.duration) currentDuration=data.duration;
+  $('duration').textContent=currentDuration; renderPrice();
+  $('fallback').textContent = data.name ? data.name[0] : 'E';
+  renderImage(data.image_url||data.icon_url||data.img||data.image||'');
+}
+$('title').textContent=currentTitle; $('duration').textContent=currentDuration; renderPrice(); loadProductDetails();
+
+function setStep(n){ ['st1','st2','st3'].forEach((id,i)=>{ $(id).classList.toggle('on', i < n); }); }
+function goToVerify(){
+  const n = $('name').value.trim();
+  if(n.length < 2){ setMsg('اكتب اسمك بالكامل الأول'); return; }
+  currentName = n;
+  $('step1').classList.add('hidden'); $('step2').classList.remove('hidden'); setStep(2);
+}
+function formatMMSS(ms){ const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function setResendButtonState(can){ $('btnResend').disabled=!can; }
+function startFiveMinuteTimer(phone, reset=true){
+  if(timerInterval) clearInterval(timerInterval);
+  const key=timerStorageKey(phone); let end=Number(localStorage.getItem(key)||0);
+  if(reset||!end||end<=Date.now()){ end=Date.now()+FIVE_MIN_MS; localStorage.setItem(key,String(end)); }
+  const tick=()=>{const rem=end-Date.now(); if(rem>0){setResendButtonState(false);$('timerText').textContent=formatMMSS(rem);}else{clearInterval(timerInterval);$('timerText').textContent='00:00';setResendButtonState(true);}};
+  tick(); timerInterval=setInterval(tick,1000);
+}
+function stopTimer(){if(timerInterval)clearInterval(timerInterval);}
+function lockVerificationUI(text){stopTimer();$('code').disabled=true;$('btn2').disabled=true;setResendButtonState(false);setMsg(text);}
+function showSpamWarning(){ $('spamToast').classList.remove('hidden'); clearTimeout(spamToastTimeout); spamToastTimeout=setTimeout(()=>$('spamToast').classList.add('hidden'),2500); }
+$('btnResend').addEventListener('click',()=>{const now=Date.now();resendClickTimestamps=resendClickTimestamps.filter(t=>now-t<=1000);resendClickTimestamps.push(now);if(resendClickTimestamps.length>=3){showSpamWarning();resendClickTimestamps=[];}},true);
+
+async function getBlockRow(phone){ const {data}=await client.from('phone_blocks').select('*').eq('phone',phone).maybeSingle(); return data||null; }
+async function checkBlocked(phone){ const row=await getBlockRow(phone); if(row?.blocked_until){const until=new Date(row.blocked_until); if(until>new Date()) return 'رقمك اتحظر بسبب كثرة المحاولات. حاول بعد '+Math.ceil((until-Date.now())/60000)+' دقيقة.';} return null; }
+async function registerFailedAttempt(phone, reason){
+  const row=await getBlockRow(phone); const used=(row?.blocked_until&&new Date(row.blocked_until)<=new Date())?0:(row?.attempts||0); const attempts=used+1;
+  if(attempts>=MAX_ATTEMPTS){ const until=new Date(Date.now()+ONE_HOUR_MS).toISOString(); await client.from('phone_blocks').upsert({phone,attempts,blocked_until:until}); if(orderId) await client.from('orders').update({status:'blocked'}).eq('id',orderId); lockVerificationUI('حاولت '+MAX_ATTEMPTS+' مرات، رقمك اتحظر ساعة'); $('attemptsInfo').textContent='المحاولات: '+attempts+' / '+MAX_ATTEMPTS+' (محظور)'; return {blocked:true,attempts}; }
+  await client.from('phone_blocks').upsert({phone,attempts,blocked_until:null}); $('attemptsInfo').textContent='المحاولات المستخدمة: '+attempts+' من '+MAX_ATTEMPTS; setMsg(reason+' - متبقي '+(MAX_ATTEMPTS-attempts)+' محاولات'); return {blocked:false,attempts};
+}
+async function callCreateOrderRpc(name,phone){ if(!productId) throw new Error('رابط المنتج لا يحتوي على id'); return await client.rpc('create_order_with_otp',{p_customer_name:name,p_phone:phone,p_product_id:parseInt(productId,10)}); }
+async function requestCode(){
+  const name = $('name').value.trim() || currentName;
+  const phone=$('phone').value.trim(), btn=$('btn1');
+  if(name.length<2){setMsg('اكتب اسمك بشكل صحيح');return;}
+  if(!/^01[0-9]{9}$/.test(phone)){setMsg('رقم الموبايل لازم 11 رقم ويبدأ بـ 01');return;}
+  btn.disabled=true; setMsg('جاري إنشاء الطلب وإرسال الكود...','#1557a8');
+  try{
+    const blocked=await checkBlocked(phone); if(blocked){setMsg(blocked);return;}
+    currentPhone=phone;currentName=name;
+    const {data,error}=await callCreateOrderRpc(name,phone); if(error) throw error;
+    if(!data?.order_id || data.code==null) throw new Error('استجابة غير متوقعة');
+    orderId=data.order_id;generatedCode=String(data.code).padStart(4,'0');
+    $('attemptsInfo').textContent='المحاولات: '+((await getBlockRow(phone))?.attempts||0)+' من '+MAX_ATTEMPTS;
+    $('enterInfo').classList.add('hidden');$('enterCode').classList.remove('hidden');$('showPhone').textContent=phone;
+    setMsg('تم إنشاء الطلب. اكتب الكود المرسل لك.','#07845d');startFiveMinuteTimer(phone,true);
+  }catch(e){ setMsg('تعذر إرسال الكود: '+(e.message||e)); } finally{ btn.disabled=false; }
+}
+async function resendCode(){
+  if(!currentPhone)return; const end=Number(localStorage.getItem(timerStorageKey(currentPhone))||0); if(end>Date.now()){setResendButtonState(false);return;}
+  setResendButtonState(false);
+  try{
+    const blocked=await checkBlocked(currentPhone);if(blocked){lockVerificationUI(blocked);return;}
+    const attempt=await registerFailedAttempt(currentPhone,'تم طلب إعادة إرسال الكود'); if(attempt.blocked)return;
+    const {data,error}=await callCreateOrderRpc(currentName||'عميل',currentPhone); if(error)throw error;
+    orderId=data.order_id;generatedCode=String(data.code).padStart(4,'0'); setMsg('تم طلب كود جديد.','#07845d'); startFiveMinuteTimer(currentPhone,true);
+  }catch(e){setResendButtonState(true);setMsg('تعذر إعادة إرسال الكود: '+(e.message||e));}
+}
+async function verifyCode(){
+  const code=$('code').value.trim(); if(!/^\d{4}$/.test(code)){setMsg('اكتب كود 4 أرقام');return;}
+  if(!currentPhone||!orderId){setMsg('جلسة التحقق غير مكتملة.');return;}
+  $('btn2').disabled=true;
+  try{
+    const blocked=await checkBlocked(currentPhone);if(blocked){lockVerificationUI(blocked);return;}
+    if(code!==generatedCode){await registerFailedAttempt(currentPhone,'الكود غير صحيح');return;}
+    stopTimer();localStorage.removeItem(timerStorageKey(currentPhone));
+    const upd=await client.from('orders').update({status:'pending'}).eq('id',orderId); if(upd.error)throw upd.error;
+    await client.from('phone_blocks').upsert({phone:currentPhone,attempts:0,blocked_until:null});
+    setMsg('تم التحقق بنجاح! اختر طريقة الدفع.','#07845d'); openPaymentScreen();
+  }catch(e){setMsg('تعذر تأكيد الطلب: '+(e.message||e));} finally{if(!$('code').disabled)$('btn2').disabled=false;}
+}
+function openPaymentScreen(){
+  $('step1').classList.add('hidden');$('step2').classList.add('hidden');$('step3').classList.remove('hidden'); setStep(3);
+  $('walletPhone').value=currentPhone.startsWith('0')?currentPhone.slice(1):currentPhone;
+  renderPrice();
+}
+async function submitPayment(){
+  const btn=$('btnPay');btn.disabled=true;
+  try{
+    if(!orderId) throw new Error('رقم الطلب غير موجود');
+    const num=$('walletPhone').value.replace(/\D/g,''); if(!/^1[0-9]{9}$/.test(num)) throw new Error('اكتب رقم محفظة صحيح بعد +20');
+    const {error}=await client.from('orders').update({status:'awaiting_payment',payment_method:'wallet',wallet_phone:'+20'+num}).eq('id',orderId); if(error) throw error;
+    showPaymentInstructions();
+  }catch(e){setMsg('تعذر حفظ بيانات الدفع: '+(e.message||e));} finally{btn.disabled=false;}
+}
+function showPaymentInstructions(){
+  $('step3').classList.add('hidden'); $('step4').classList.remove('hidden');
+  $('payServiceName').textContent = currentTitle;
+  $('payAmount').textContent = currentEgp ? Number(currentEgp).toLocaleString('en-US') + ' EGP' : (currentUsd ? '$'+Number(currentUsd).toFixed(2) : '');
+  setStep(3); setMsg('');
+}
+async function confirmManualPayment(){
+  const sender=$('senderPhone').value.trim();
+  const txn=$('txnId').value.trim();
+  if(!/^01[0-9]{9}$/.test(sender)){ setMsg('اكتب رقم المحول منه صح، 11 رقم ويبدأ بـ 01'); return; }
+  const {error}=await client.from('orders').update({status:'pending_review',sender_phone:sender,transaction_id:txn||null}).eq('id',orderId);
+  if(error){ setMsg('حصل مشكلة: '+error.message); return; }
+  $('step4').classList.add('hidden'); $('step5').classList.remove('hidden'); setMsg('');
+  startPollingOrder();
+}
+function startPollingOrder(){
+  const poll=setInterval(async ()=>{
+    const {data}=await client.from('orders').select('status').eq('id',orderId).single();
+    if(!data) return;
+    if(data.status==='accepted'){
+      clearInterval(poll);
+      $('finalResult').innerHTML='<div style="background:#e6f9ed;border:1px solid #2ecc71;padding:14px;border-radius:8px;color:#07845d;font-weight:700">✅ تم القبول، سيتم تفعيل الخدمة بعد لحظات...</div>';
+    }
+    if(data.status==='rejected'){
+      clearInterval(poll);
+      $('finalResult').innerHTML='<div style="background:#fdecea;border:1px solid #e74c3c;padding:14px;border-radius:8px;color:#c0392b;font-weight:700">❌ حدث خطأ، حاول مجددا</div>';
+    }
+  },5000);
+}
+let lastChecked='';
+$('phone').addEventListener('input',async e=>{ const val=e.target.value.trim(); if(!/^01[0-9]{9}$/.test(val)){if(lastChecked){lastChecked='';setMsg('','');}return;} if(val===lastChecked)return; lastChecked=val; const blocked=await checkBlocked(val); if(blocked&&$('phone').value.trim()===val) setMsg(blocked); });
+</script>
+</body>
+</html>
+
